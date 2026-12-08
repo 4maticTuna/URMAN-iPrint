@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yazdır: Arkalı Önlü</title>
+<meta name="claude:search" content="Telefonda PDF veya fotoğraf seçip elle çift taraflı (arkalı önlü) yazdırma için sayfaları düzenleyen basit bir araç. Bir kağıda 2, 4, 6 veya 9 sayfa sığdırır ve yazdırılacak PDF dosyalarını hazırlar. Sade, açık ve koyu temalı bir mobil arayüzü vardır. Duplex ve N-up yazdırma yardımcısı gibidir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yazdır">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d6fd6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1c1c1a;--mut:#6b6a64;--ac:#1d6fd6;--acx:#fff;--bd:#dedcd4;--ok:#1a7f4b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--tx:#efeee9;--mut:#9b9a93;--ac:#5aa2ff;--acx:#08121f;--bd:#363633;--ok:#4cc88a}}
+:root[data-theme="dark"]{--bg:#161615;--card:#222221;--tx:#efeee9;--mut:#9b9a93;--ac:#5aa2ff;--acx:#08121f;--bd:#363633;--ok:#4cc88a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label:first-child{margin-top:0}
+select,input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+.file{display:block;border:2px dashed var(--bd);border-radius:12px;padding:18px;text-align:center;color:var(--mut);cursor:pointer}
+.file b{color:var(--tx)}
+input[type=file]{display:none}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px}
+.row input{width:20px;height:20px;flex:none}
+.row span{font-size:15px}
+button,a.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;background:var(--ac);color:var(--acx);margin-top:10px;cursor:pointer}
+button.sec,a.btn.sec{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+button:disabled{opacity:.5}
+.step{border-left:4px solid var(--ac)}
+.step h2{font-size:16px;margin:0 0 4px}
+.step p{margin:0;color:var(--mut);font-size:14px}
+#msg{color:var(--mut);font-size:14px;margin-top:8px;min-height:20px}
+.err{color:#d33}
+.fi{display:flex;gap:6px;align-items:center;margin-top:8px}
+.fi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.fi button{width:42px;margin:0;padding:9px 0;font-size:16px}
+.hint{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Yazdır: arkalı önlü</h1>
+<p class="sub">PDF veya fotoğraf seç, ayarları yap, iki parça hazırlansın.</p>
+
+<div class="card">
+<label class="file" for="f"><b id="fn">Dosya ekle</b><br>PDF, JPG veya PNG. Birden fazla dosya art arda birleşir.</label>
+<input id="f" type="file" accept="application/pdf,image/jpeg,image/png" multiple>
+<div id="fl"></div>
+</div>
+
+<div class="card">
+<label for="n">Bir kağıda kaç sayfa?</label>
+<select id="n"><option value="1">1 (normal)</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="9">9</option></select>
+<label for="r">Sayfa aralığı (boşsa hepsi)</label>
+<input id="r" type="text" placeholder="örn. 1-5, 8, 10-12" inputmode="text" autocomplete="off">
+<label for="m">Yazdırma şekli</label>
+<select id="m"><option value="duplex">Elle çift taraflı (iki parça)</option><option value="single">Tek taraflı (tek parça)</option></select>
+<div id="dopts">
+<div class="row"><input type="checkbox" id="rev"><span>Arka yüzleri ters sırada hazırla</span></div>
+<div class="row"><input type="checkbox" id="rot"><span>Arka yüzleri 180° çevir</span></div>
+</div>
+<div class="row"><input type="checkbox" id="pn"><span>Sayfa numarası ekle</span></div>
+<div id="popt" style="display:none"><label for="pp">Numara nereye basılsın?</label>
+<select id="pp"><option value="right">Sağ alt</option><option value="center">Orta alt</option><option value="left">Sol alt</option></select></div>
+<button id="go" disabled>Hazırla</button>
+<div id="msg"></div>
+</div>
+
+<div id="out"></div>
+
+<div class="card hint">
+İlk kez deniyorsan 4 sayfalık bir dosyayla dene. Arka yüz ters ya da baş aşağı çıkarsa yukarıdaki iki kutuyu değiştirip tekrar hazırla.
+</div>
+</main>
+
+<script src="pdf-lib.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let files=[];
+const A4=[595.28,841.89];
+const LAY={1:[1,1,0],2:[2,1,1],4:[2,2,0],6:[3,2,1],9:[3,3,0]}; // cols, rows, landscape
+function renderList(){
+  const fl=$('fl');fl.innerHTML='';
+  files.forEach((f,i)=>{
+    const row=document.createElement('div');row.className='fi';
+    const nm=document.createElement('span');nm.textContent=(i+1)+'. '+f.name;
+    const mk=(t,cls,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.className=cls;b.disabled=dis;b.onclick=fn;return b};
+    const mv=(d)=>()=>{const j=i+d;[files[i],files[j]]=[files[j],files[i]];renderList();$('out').innerHTML=''};
+    row.append(nm,mk('↑','sec',mv(-1),i===0),mk('↓','sec',mv(1),i===files.length-1),mk('✕','sec',()=>{files.splice(i,1);renderList();$('out').innerHTML=''},false));
+    fl.appendChild(row);
+  });
+  $('go').disabled=!files.length;
+}
+$('f').onchange=e=>{files=files.concat([...e.target.files]);e.target.value='';renderList();$('out').innerHTML='';$('msg').textContent=''};
+$('m').onchange=()=>{$('dopts').style.display=$('m').value==='duplex'?'':'none'};
+$('pn').onchange=()=>{$('popt').style.display=$('pn').checked?'':'none'};
+
+function parseRange(s,total){
+  s=s.trim(); if(!s) return [...Array(total).keys()];
+  const out=[];
+  for(const part of s.split(',')){
+    const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/); if(!m) throw new Error('Sayfa aralığı anlaşılamadı: '+part);
+    let a=+m[1],b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a];
+    for(let i=a;i<=b;i++){ if(i>=1&&i<=total) out.push(i-1); }
+  }
+  if(!out.length) throw new Error('Bu aralıkta sayfa yok.');
+  return out;
+}
+
+async function loadSources(doc){
+  const items=[];
+  for(const f of files){
+    const buf=await f.arrayBuffer();
+    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+      const src=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true});
+      const emb=await doc.embedPages(src.getPages());
+      emb.forEach(p=>items.push({k:'p',o:p,w:p.width,h:p.height}));
+    }else{
+      const img=f.type==='image/png'?await doc.embedPng(buf):await doc.embedJpg(buf);
+      items.push({k:'i',o:img,w:img.width,h:img.height});
+    }
+  }
+  return items;
+}
+
+async function render(sideList,N,opt){
+  const doc=await PDFLib.PDFDocument.create();
+  const all=await loadSources(doc);
+  const idx=parseRange($('r').value,all.length);
+  const items=idx.map(i=>all[i]);
+  return {doc,items};
+}
+
+function drawSide(doc,items,chunk,N,flip,font,base){
+  const [cols,rows,ls]=LAY[N];
+  const W=ls?A4[1]:A4[0],H=ls?A4[0]:A4[1];
+  const page=doc.addPage([W,H]);
+  const mar=N===1?0:16,gap=N===1?0:8;
+  const cw=(W-2*mar-(cols-1)*gap)/cols, ch=(H-2*mar-(rows-1)*gap)/rows;
+  chunk.forEach((it,i)=>{
+    const c=i%cols,r=Math.floor(i/cols);
+    const s=Math.min(cw/it.w,ch/it.h);
+    const w=it.w*s,h=it.h*s;
+    const x=mar+c*(cw+gap)+(cw-w)/2;
+    const y=H-mar-(r+1)*ch-r*gap+(ch-h)/2;
+    if(it.k==='p') page.drawPage(it.o,{x,y,width:w,height:h});
+    else page.drawImage(it.o,{x,y,width:w,height:h});
+    if(font){
+      const t=String(base+i+1),fs=N<=2?11:9,pad=N===1?18:6;
+      const cl=mar+c*(cw+gap), cr=cl+cw, cb=H-mar-(r+1)*ch-r*gap;
+      const tw=font.widthOfTextAtSize(t,fs), pos=$('pp').value;
+      const tx=pos==='left'?cl+pad:pos==='center'?cl+(cw-tw)/2:cr-pad-tw;
+      page.drawText(t,{x:tx,y:cb+pad,size:fs,font,color:PDFLib.rgb(.2,.2,.2)});
+    }
+  });
+  if(flip) page.setRotation(PDFLib.degrees(180));
+}
+
+async function make(sideIdx,sides,items,doc,N,flipBack){
+  const font=$('pn').checked?await doc.embedFont(PDFLib.StandardFonts.Helvetica):null;
+  sideIdx.forEach(si=>{
+    const chunk=sides[si]||[];
+    drawSide(doc,items,chunk,N,flipBack&&si%2===1,font,si*N);
+  });
+  return new Blob([await doc.save()],{type:'application/pdf'});
+}
+
+function card(title,desc,blob,name){
+  const url=URL.createObjectURL(blob);
+  const d=document.createElement('div');d.className='card step';
+  d.innerHTML='<h2></h2><p></p>';
+  d.querySelector('h2').textContent=title;d.querySelector('p').textContent=desc;
+  const b=document.createElement('button');b.textContent='PDF’yi kaydet / yazdır';
+  const st=document.createElement('div');st.className='hint';st.style.marginTop='8px';
+  b.onclick=async()=>{
+    st.className='hint';
+    try{
+      const dl=(typeof claude!=='undefined')?await claude.use('downloads'):null;
+      if(!dl){
+        const file=new File([blob],name,{type:'application/pdf'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return;
+      }
+      await dl.save({filename:name,data:blob});
+      st.textContent='Kaydedildi. Paylaş menüsü açıldıysa Yazdır’ı seç; açılmadıysa Dosyalar’dan PDF’yi aç, Paylaş → Yazdır.';
+    }catch(e){
+      st.className='hint err';
+      st.textContent=(e&&e.code==='declined')?'Kaydetme iptal edildi.':'Kaydedilemedi: '+((e&&e.message)||'bilinmeyen hata');
+    }
+  };
+  d.append(b,st);$('out').appendChild(d);
+}
+
+$('go').onclick=async()=>{
+  const msg=$('msg');msg.className='';msg.textContent='Hazırlanıyor…';$('out').innerHTML='';$('go').disabled=true;
+  try{
+    const N=+$('n').value, duplex=$('m').value==='duplex';
+    const probe=await render([],N);
+    const items=probe.items;
+    const sides=[];
+    for(let i=0;i<items.length;i+=N) sides.push(items.slice(i,i+N));
+    const total=sides.length;
+    if(!duplex){
+      const blob=await make([...sides.keys()],sides,items,probe.doc,N,false);
+      card('Tüm sayfalar','Tek taraflı. '+total+' yüz, '+items.length+' sayfa.',blob,'yazdir.pdf');
+    }else{
+      if(total%2===1) sides.push([]);
+      const fronts=[],backs=[];
+      sides.forEach((_,i)=>(i%2?backs:fronts).push(i));
+      if($('rev').checked) backs.reverse();
+      const flipBack=$('rot').checked;
+      const b1=await make(fronts,sides,items,probe.doc,N,false);
+      const p2=await render([],N);
+      const b2=await make(backs,sides,p2.items,p2.doc,N,flipBack);
+      const sheets=fronts.length;
+      card('1. Parça: ön yüzler','Önce bunu yazdır ('+sheets+' kağıt). Kağıtları aynı sırada ve yönde tut.',b1,'on-yuzler.pdf');
+      card('2. Parça: arka yüzler','Kağıt destesini çevirip tepsiye geri koy, sonra bunu yazdır.',b2,'arka-yuzler.pdf');
+    }
+    msg.textContent='Hazır. '+items.length+' sayfa, kağıt başına '+N+'.';
+  }catch(e){msg.className='err';msg.textContent=e.message||'Bir hata oluştu.'}
+  $('go').disabled=!files.length;
+};
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
